@@ -1,0 +1,537 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0b0d11;
+    color: #f4f1ea;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #0b0d11;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(217, 119, 6, 0.08), transparent 65%),
+      linear-gradient(180deg, rgba(18, 22, 30, 0.35) 0%, rgba(11, 13, 17, 0.95) 100%);
+    color: #f4f1ea;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+html.high-contrast body {
+  background-color: #050608;
+  color: #ffffff;
+}
+
+html.high-contrast .museum-surface {
+  background-color: #0f131b;
+  border-color: #475569;
+}
+
+html.high-contrast .museum-muted {
+  color: #cbd5e1;
+}
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   DINOSAUR COLLECTION — Rarity Materials & GPU-Composited Effects
+   ========================================================================== */
+
+@keyframes dinoRimOrbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes dinoMalachiteBreathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes dinoAuraPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes dinoMythicPulse {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes dinoGlassSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-160%) rotate(22deg);
+  }
+  6% {
+    opacity: 0.16;
+  }
+  24% {
+    opacity: 0.14;
+    transform: translateX(210%) rotate(22deg);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: translateX(210%) rotate(22deg);
+  }
+}
+
+@keyframes dinoSparkleGlint {
+  0%,
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.45) rotate(0deg);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1.08) rotate(45deg);
+  }
+  92% {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+  }
+}
+
+@keyframes dinoParticleDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.65);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scale(1.05);
+  }
+}
+
+@keyframes dinoCrownRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Frame Material Textures (rendered in the 6px perimeter bezel behind z-10 inner plaque) */
+.dino-material-slate {
+  background-color: #1e2530;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(148, 163, 184, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(100, 116, 139, 0.14), transparent 48%),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  box-shadow: inset 0 1px 0 rgba(203, 213, 225, 0.14), inset 0 -1px 0 rgba(15, 23, 42, 0.7);
+}
+
+.dino-material-malachite {
+  background-color: #06382b;
+  background-image:
+    radial-gradient(ellipse at 18% 15%, rgba(52, 211, 153, 0.28), transparent 50%),
+    radial-gradient(ellipse at 85% 88%, rgba(16, 185, 129, 0.25), transparent 52%),
+    repeating-linear-gradient(
+      128deg,
+      rgba(16, 185, 129, 0.2) 0px,
+      rgba(6, 78, 59, 0.35) 3px,
+      rgba(110, 231, 183, 0.12) 5px,
+      rgba(2, 44, 34, 0.45) 9px
+    );
+  box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.3), inset 0 -1px 0 rgba(2, 44, 34, 0.8);
+}
+
+.dino-material-sapphire {
+  background-color: #0f2347;
+  background-image:
+    linear-gradient(135deg, rgba(147, 197, 253, 0.24) 0%, transparent 38%, rgba(59, 130, 246, 0.22) 70%, rgba(191, 219, 254, 0.2) 100%),
+    linear-gradient(315deg, rgba(30, 58, 138, 0.55) 0%, transparent 55%);
+  box-shadow: inset 0 1px 0 rgba(147, 197, 253, 0.36), inset 0 -1px 0 rgba(15, 23, 42, 0.85);
+}
+
+.dino-material-amethyst {
+  background-color: #20123d;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(196, 181, 253, 0.28), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.26), transparent 55%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(167, 139, 250, 0.11) 0px,
+      rgba(167, 139, 250, 0.11) 2px,
+      rgba(46, 16, 101, 0.25) 2px,
+      rgba(46, 16, 101, 0.25) 7px
+    );
+  box-shadow: inset 0 1px 0 rgba(221, 214, 254, 0.36), inset 0 -1px 0 rgba(30, 10, 60, 0.85);
+}
+
+.dino-material-antique-gold {
+  background-color: #462a07;
+  background-image:
+    linear-gradient(
+      125deg,
+      rgba(254, 240, 138, 0.38) 0%,
+      rgba(180, 83, 9, 0.35) 28%,
+      rgba(251, 191, 36, 0.45) 52%,
+      rgba(120, 53, 15, 0.45) 78%,
+      rgba(253, 230, 138, 0.34) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 251, 235, 0.05) 0px,
+      rgba(255, 251, 235, 0.05) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.48), inset 0 -1px 0 rgba(69, 26, 3, 0.9);
+}
+
+.dino-material-obsidian {
+  background-color: #0b060a;
+  background-image:
+    linear-gradient(
+      140deg,
+      rgba(254, 205, 211, 0.26) 0%,
+      rgba(20, 10, 16, 0.9) 24%,
+      rgba(244, 63, 94, 0.28) 52%,
+      rgba(12, 7, 11, 0.94) 76%,
+      rgba(232, 168, 154, 0.32) 100%
+    ),
+    radial-gradient(circle at 25% 18%, rgba(251, 113, 133, 0.22), transparent 45%),
+    radial-gradient(circle at 75% 82%, rgba(253, 186, 116, 0.16), transparent 45%);
+  box-shadow: inset 0 1px 0 rgba(254, 205, 211, 0.46), inset 0 -1px 0 rgba(159, 18, 57, 0.6);
+}
+
+/* Rim Illumination Layers (inside <article> at z-0, visible solely along 6px perimeter bezel) */
+.dino-rim-orbit-base {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 185%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dino-rim-malachite-breathe {
+  background: radial-gradient(circle at 15% 15%, rgba(52, 211, 153, 0.65), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.6), transparent 45%);
+  animation: dinoMalachiteBreathe 5.5s ease-in-out infinite;
+}
+
+.dino-rim-sapphire-orbit {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 255deg,
+    rgba(59, 130, 246, 0.72) 295deg,
+    rgba(191, 219, 254, 0.92) 324deg,
+    rgba(59, 130, 246, 0.45) 345deg,
+    transparent 360deg
+  );
+  animation: dinoRimOrbit 6.5s linear infinite;
+}
+
+.dino-rim-amethyst-orbit {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 110deg,
+    rgba(167, 139, 250, 0.65) 150deg,
+    transparent 195deg 290deg,
+    rgba(221, 214, 254, 0.88) 330deg,
+    transparent 360deg
+  );
+  animation: dinoRimOrbit 7.5s linear infinite;
+}
+
+.dino-rim-gold-orbit {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 95deg,
+    rgba(245, 158, 11, 0.62) 138deg,
+    transparent 185deg 275deg,
+    rgba(254, 243, 199, 0.95) 322deg,
+    rgba(245, 158, 11, 0.65) 345deg,
+    transparent 360deg
+  );
+  animation: dinoRimOrbit 7.2s linear infinite;
+}
+
+.dino-rim-mythic-orbit {
+  background: conic-gradient(
+    from 0deg,
+    rgba(244, 63, 94, 0.15) 0deg 65deg,
+    rgba(254, 205, 211, 0.95) 118deg,
+    rgba(244, 63, 94, 0.75) 155deg,
+    transparent 195deg 245deg,
+    rgba(251, 191, 36, 0.65) 290deg,
+    rgba(254, 205, 211, 0.96) 325deg,
+    rgba(225, 29, 72, 0.8) 348deg,
+    rgba(244, 63, 94, 0.15) 360deg
+  );
+  animation: dinoRimOrbit 5.5s linear infinite;
+}
+
+/* Outer Ambient Auras (behind <article>, zero layout shift) */
+.dino-aura-uncommon {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, transparent 72%);
+}
+
+.dino-aura-rare {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.34) 0%, transparent 72%);
+}
+
+.dino-aura-amethyst {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.44) 0%, rgba(109, 40, 217, 0.14) 52%, transparent 76%);
+  animation: dinoAuraPulse 5.2s ease-in-out infinite;
+}
+
+.dino-aura-amethyst-static {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.36) 0%, transparent 74%);
+}
+
+.dino-aura-gold {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.46) 0%, rgba(217, 119, 6, 0.16) 54%, transparent 76%);
+  animation: dinoAuraPulse 6s ease-in-out infinite;
+}
+
+.dino-aura-gold-static {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.38) 0%, transparent 74%);
+}
+
+.dino-aura-mythic {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(254, 205, 211, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.56) 0%, rgba(159, 18, 57, 0.28) 48%, transparent 76%);
+  animation: dinoMythicPulse 4.8s ease-in-out infinite;
+}
+
+.dino-aura-mythic-static {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(254, 205, 211, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(244, 63, 94, 0.44) 0%, transparent 74%);
+}
+
+/* Occasional Specular Museum Glass Light Sweep */
+.dino-glass-sweep-gold {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(254, 243, 199, 0.85) 50%,
+    transparent 100%
+  );
+  animation: dinoGlassSweep 7.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dino-glass-sweep-mythic {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(254, 205, 211, 0.75) 38%,
+    rgba(244, 63, 94, 0.55) 62%,
+    transparent 100%
+  );
+  animation: dinoGlassSweep 6.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dino-sparkle-glint {
+  animation: dinoSparkleGlint 5.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dino-sparkle-delay-1 {
+  animation-delay: 0.4s;
+}
+
+.dino-sparkle-delay-2 {
+  animation-delay: 2.9s;
+}
+
+.dino-sparkle-delay-3 {
+  animation-delay: 1.6s;
+}
+
+/* Perimeter Particle Motes (deterministic positions outside central artwork) */
+.dino-particle-mote {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: dinoParticleDrift 4.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.dino-mote-0 { left: -6px; bottom: 22%; width: 4px; height: 4px; animation-duration: 4.1s; animation-delay: 0s; }
+.dino-mote-1 { right: -6px; bottom: 34%; width: 5px; height: 5px; animation-duration: 4.8s; animation-delay: 0.7s; }
+.dino-mote-2 { left: 10%; top: -5px; width: 4px; height: 4px; animation-duration: 5.2s; animation-delay: 1.4s; }
+.dino-mote-3 { right: 12%; top: -5px; width: 3px; height: 3px; animation-duration: 4.5s; animation-delay: 2.1s; }
+.dino-mote-4 { left: -7px; bottom: 58%; width: 5px; height: 5px; animation-duration: 5.4s; animation-delay: 2.8s; }
+.dino-mote-5 { right: -7px; bottom: 64%; width: 4px; height: 4px; animation-duration: 4.3s; animation-delay: 1.1s; }
+.dino-mote-6 { left: 26%; bottom: -6px; width: 4px; height: 4px; animation-duration: 5.0s; animation-delay: 1.9s; }
+.dino-mote-7 { right: 24%; bottom: -6px; width: 5px; height: 5px; animation-duration: 4.7s; animation-delay: 0.3s; }
+.dino-mote-8 { left: -8px; bottom: 78%; width: 4px; height: 4px; animation-duration: 4.9s; animation-delay: 3.2s; }
+.dino-mote-9 { right: -8px; bottom: 16%; width: 4px; height: 4px; animation-duration: 4.6s; animation-delay: 2.5s; }
+.dino-mote-10 { left: 48%; top: -7px; width: 5px; height: 5px; animation-duration: 5.1s; animation-delay: 0.9s; }
+.dino-mote-11 { right: 42%; bottom: -7px; width: 4px; height: 4px; animation-duration: 4.4s; animation-delay: 3.5s; }
+
+.dino-crown-rays {
+  animation: dinoCrownRotate 26s linear infinite;
+  will-change: transform;
+}
+
+@keyframes dinoOpeningWaveExpand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes dinoOpeningRaySpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dinoOpeningRayCounterSpin {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes dinoOpeningParticleConverge {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--dino-px, 0px), var(--dino-py, 0px), 0) scale(0.4);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0) scale(1.1);
+  }
+}
+
+@keyframes dinoOpeningShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(calc(var(--dino-shake, 2px) * -1), var(--dino-shake, 2px), 0);
+  }
+  40% {
+    transform: translate3d(var(--dino-shake, 2px), calc(var(--dino-shake, 2px) * -1), 0);
+  }
+  60% {
+    transform: translate3d(calc(var(--dino-shake, 2px) * -0.7), calc(var(--dino-shake, 2px) * -0.5), 0);
+  }
+  80% {
+    transform: translate3d(calc(var(--dino-shake, 2px) * 0.7), calc(var(--dino-shake, 2px) * 0.6), 0);
+  }
+}
+
+.dino-opening-wave {
+  animation: dinoOpeningWaveExpand 1.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.dino-opening-rays {
+  animation: dinoOpeningRaySpin 12s linear infinite;
+  will-change: transform;
+}
+
+.dino-opening-rays-reverse {
+  animation: dinoOpeningRayCounterSpin 16s linear infinite;
+  will-change: transform;
+}
+
+.dino-opening-particle {
+  animation: dinoOpeningParticleConverge 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.dino-opening-shake {
+  animation: dinoOpeningShake 0.24s linear infinite;
+  will-change: transform;
+}

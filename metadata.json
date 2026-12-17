@@ -1,0 +1,6 @@
+{
+  "name": "Dinosaur Collection",
+  "description": "Aplicación educativa de coleccionismo digital de dinosaurios con motor modular y soporte multiidioma.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,14 @@
+export * from './types';
+export * from './locales';
+export { DINOSAUR_COLLECTION_ID } from './data/builder';
+export * from './dinosaurs.data';
+export * from './dinosaurs.questions';
+export * from './dinosaurs.validation';
+export * from './theme.config';
+export * from './design/cardDesign.config';
+export * from './design/rarityEffects.config';
+export * from './design/rarityOpening.config';
+export * from './dinosaurs.assets';
+export * from './dinosaurs.prompts';
+export * from './dinosaurs.assets.validation';
+export * from './components/DinosaurCard';
