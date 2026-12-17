@@ -292,7 +292,7 @@ export class AppController {
         musicEnabled: preferences.musicEnabled,
       });
 
-      const snapshot = await this.storage.loadProgress();
+      const snapshot = await Promise.race([this.storage.loadProgress(), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Android SQLite: tiempo agotado al cargar los datos guardados (20 segundos).')), 20000))]);
       let recoveredOpening: {
         result: UnlockResult<DinosaurMetadata>;
         recovered: boolean;
@@ -345,11 +345,12 @@ export class AppController {
           resolvedPreferences.dailyQuestionDateKey === getTodayDateKey(this.now()),
       });
     } catch (error) {
-      const code =
-        error instanceof EngineError ? error.code : 'STORAGE_ERROR';
+      console.error('[Dinosaur Collection] Startup failed:', error);
+      const message = error instanceof Error ? error.message : String(error);
+      const code = error instanceof EngineError ? error.code : 'STORAGE_ERROR';
       this.emit({
         initialized: false,
-        initError: this.i18n.t('errors', code),
+        initError: message.startsWith('Android SQLite:') ? message : this.i18n.t('errors', code),
       });
     }
   }
