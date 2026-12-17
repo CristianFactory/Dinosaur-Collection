@@ -1,4 +1,4 @@
-import type { StoragePort } from '../ports/StoragePort';
+import type { StoragePort, UserProgressSnapshot } from '../ports/StoragePort';
 import type {
   CardDefinition,
   UnlockResult,
@@ -60,6 +60,7 @@ export class CollectionEngine<TMetadata> {
   private unlockInFlight = false;
   private inventory: Record<string, UserCollectionEntry> = {};
   private claimedMilestones: Record<string, ClaimedMilestone> = {};
+  private quizProgress: UserProgressSnapshot['quizProgress'] = {};
 
   constructor(options: CollectionEngineOptions<TMetadata>) {
     this.theme = options.theme;
@@ -152,6 +153,7 @@ export class CollectionEngine<TMetadata> {
       this.creditLedger.hydrate(snapshot.wallet, snapshot.transactions);
       this.inventory = { ...snapshot.inventory };
       this.claimedMilestones = { ...snapshot.claimedMilestones };
+      this.quizProgress = { ...snapshot.quizProgress };
       this.initialized = true;
     } catch (error) {
       if (error instanceof EngineError) {
@@ -398,6 +400,13 @@ export class CollectionEngine<TMetadata> {
       copy[id] = { ...entry };
     }
     return copy;
+  }
+
+  public getQuizProgress(): UserProgressSnapshot['quizProgress'] {
+    this.assertInitialized();
+    return Object.fromEntries(
+      Object.entries(this.quizProgress).map(([id, entry]) => [id, { ...entry }]),
+    );
   }
 
   public getClaimedMilestones(): Record<string, ClaimedMilestone> {
