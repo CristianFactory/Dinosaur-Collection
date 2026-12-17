@@ -292,7 +292,10 @@ export class AppController {
         musicEnabled: preferences.musicEnabled,
       });
 
-      const snapshot = await Promise.race([this.storage.loadProgress(), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Android SQLite: tiempo agotado al cargar los datos guardados (20 segundos).')), 20000))]);
+      // CollectionEngine already loaded the complete SQLite snapshot during initialize().
+      // Reusing its in-memory state avoids a second native SQLite read during startup.
+      const inventory = this.engine.getAllInventory();
+      const quizProgress = this.engine.getQuizProgress();
       let recoveredOpening: {
         result: UnlockResult<DinosaurMetadata>;
         recovered: boolean;
@@ -302,7 +305,7 @@ export class AppController {
       if (preferences.pendingDiscovery) {
         const pending = preferences.pendingDiscovery;
         const card = getDinosaurById(pending.cardId);
-        const invEntry = snapshot.inventory[pending.cardId];
+        const invEntry = inventory[pending.cardId];
         if (card && invEntry && invEntry.count > 0) {
           recoveredOpening = {
             recovered: true,
@@ -324,7 +327,7 @@ export class AppController {
 
       const featured = selectFeaturedCardId(
         DINOSAUR_CARDS,
-        snapshot.inventory,
+        inventory,
         null,
         this.rng,
       );
@@ -335,7 +338,7 @@ export class AppController {
         locale: resolvedPreferences.locale,
         dictionary: this.i18n.getDictionary(),
         preferences: resolvedPreferences,
-        quizProgress: snapshot.quizProgress,
+        quizProgress,
         featuredCardId: featured.cardId,
         featuredMode: featured.mode,
         activeDiscoveryOpening: recoveredOpening,
