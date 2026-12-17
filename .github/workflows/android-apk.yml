@@ -1,0 +1,47 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar dependencias
+        run: npm install --legacy-peer-deps
+      - name: Comprobar TypeScript
+        run: npm run lint
+      - name: Ejecutar pruebas
+        run: npm test
+      - name: Compilar web
+        run: npm run build
+      - name: Sincronizar Android
+        run: npx cap sync android
+      - name: Generar APK de prueba
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dinosaur-collection-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
