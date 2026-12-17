@@ -345,12 +345,43 @@ export class AppController {
           resolvedPreferences.dailyQuestionDateKey === getTodayDateKey(this.now()),
       });
     } catch (error) {
-      console.error('[Dinosaur Collection] Startup failed:', error);
-      const message = error instanceof Error ? error.message : String(error);
+      // Preserve the native storage cause instead of hiding it behind STORAGE_ERROR.
+      // This diagnostic is shown on the startup screen so Android failures can be
+      // identified without requiring the user to inspect Logcat.
+      const causeMessages: string[] = [];
+      let current: unknown = error;
+      const seen = new Set<unknown>();
+      while (current && !seen.has(current) && causeMessages.length < 6) {
+        seen.add(current);
+        const currentMessage =
+          current instanceof Error ? current.message : String(current);
+        if (currentMessage && !causeMessages.includes(currentMessage)) {
+          causeMessages.push(currentMessage);
+        }
+        current =
+          current instanceof EngineError
+            ? current.cause
+            : current instanceof Error
+              ? (current as Error & { cause?: unknown }).cause
+              : undefined;
+      }
+
+      console.error('[Dinosaur Collection] Startup failed:', {
+        error,
+        causeMessages,
+      });
       const code = error instanceof EngineError ? error.code : 'STORAGE_ERROR';
+      const nativeDetail = causeMessages.find((message) =>
+        /sqlite|database|connection|transaction|migration|permission|plugin|timeout|timed out|already|no such table|not open/i.test(message),
+      );
+      const diagnostic =
+        nativeDetail && nativeDetail !== this.i18n.t('errors', code)
+          ? `Android SQLite: ${nativeDetail}`
+          : this.i18n.t('errors', code);
+
       this.emit({
         initialized: false,
-        initError: message.startsWith('Android SQLite:') ? message : this.i18n.t('errors', code),
+        initError: diagnostic,
       });
     }
   }
