@@ -292,7 +292,10 @@ export class AppController {
         musicEnabled: preferences.musicEnabled,
       });
 
-      const snapshot = await this.storage.loadProgress();
+      // CollectionEngine already loaded the complete SQLite snapshot during initialize().
+      // Reusing its in-memory state avoids a second native SQLite read during startup.
+      const inventory = this.engine.getAllInventory();
+      const quizProgress = this.engine.getQuizProgress();
       let recoveredOpening: {
         result: UnlockResult<DinosaurMetadata>;
         recovered: boolean;
@@ -302,7 +305,7 @@ export class AppController {
       if (preferences.pendingDiscovery) {
         const pending = preferences.pendingDiscovery;
         const card = getDinosaurById(pending.cardId);
-        const invEntry = snapshot.inventory[pending.cardId];
+        const invEntry = inventory[pending.cardId];
         if (card && invEntry && invEntry.count > 0) {
           recoveredOpening = {
             recovered: true,
@@ -324,7 +327,7 @@ export class AppController {
 
       const featured = selectFeaturedCardId(
         DINOSAUR_CARDS,
-        snapshot.inventory,
+        inventory,
         null,
         this.rng,
       );
@@ -335,7 +338,7 @@ export class AppController {
         locale: resolvedPreferences.locale,
         dictionary: this.i18n.getDictionary(),
         preferences: resolvedPreferences,
-        quizProgress: snapshot.quizProgress,
+        quizProgress,
         featuredCardId: featured.cardId,
         featuredMode: featured.mode,
         activeDiscoveryOpening: recoveredOpening,
@@ -345,11 +348,43 @@ export class AppController {
           resolvedPreferences.dailyQuestionDateKey === getTodayDateKey(this.now()),
       });
     } catch (error) {
-      const code =
-        error instanceof EngineError ? error.code : 'STORAGE_ERROR';
+      // Preserve the native storage cause instead of hiding it behind STORAGE_ERROR.
+      // This diagnostic is shown on the startup screen so Android failures can be
+      // identified without requiring the user to inspect Logcat.
+      const causeMessages: string[] = [];
+      let current: unknown = error;
+      const seen = new Set<unknown>();
+      while (current && !seen.has(current) && causeMessages.length < 6) {
+        seen.add(current);
+        const currentMessage =
+          current instanceof Error ? current.message : String(current);
+        if (currentMessage && !causeMessages.includes(currentMessage)) {
+          causeMessages.push(currentMessage);
+        }
+        current =
+          current instanceof EngineError
+            ? current.cause
+            : current instanceof Error
+              ? (current as Error & { cause?: unknown }).cause
+              : undefined;
+      }
+
+      console.error('[Dinosaur Collection] Startup failed:', {
+        error,
+        causeMessages,
+      });
+      const code = error instanceof EngineError ? error.code : 'STORAGE_ERROR';
+      const nativeDetail = causeMessages.find((message) =>
+        /sqlite|database|connection|transaction|migration|permission|plugin|timeout|timed out|already|no such table|not open/i.test(message),
+      );
+      const diagnostic =
+        nativeDetail && nativeDetail !== this.i18n.t('errors', code)
+          ? `Android SQLite: ${nativeDetail}`
+          : this.i18n.t('errors', code);
+
       this.emit({
         initialized: false,
-        initError: this.i18n.t('errors', code),
+        initError: diagnostic,
       });
     }
   }

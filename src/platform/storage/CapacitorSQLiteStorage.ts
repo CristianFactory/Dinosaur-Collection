@@ -22,6 +22,20 @@ import {
 export const CURRENT_SQLITE_SCHEMA_VERSION = 1;
 const PREFERENCES_KEY = 'user_preferences';
 
+async function withStartupTimeout<T>(step: string, operation: () => Promise<T>, timeoutMs = 20000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      operation(),
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Android SQLite: tiempo agotado al ${step} (\u003c${timeoutMs / 1000} segundos).`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 interface SQLiteMigration {
   version: number;
   statements: string;
@@ -116,23 +130,26 @@ export class CapacitorSQLiteStorage implements StoragePort {
       return;
     }
 
-    const plugin = await this.getPlugin();
-    const isDbOpenRes = await plugin
-      .isDBOpen({ database: this.databaseName })
-      .catch(() => ({ result: false }));
+    const plugin = await withStartupTimeout('cargar el complemento nativo', () => this.getPlugin());
+    const isDbOpenRes = await withStartupTimeout(
+      'comprobar si la base de datos está abierta',
+      () => plugin.isDBOpen({ database: this.databaseName }).catch(() => ({ result: false })),
+    );
 
     if (!isDbOpenRes.result) {
       // On Android cold restarts the SQLite file exists on disk (isDBExists=true)
       // while the native connection map is empty, so createConnection must always
       // be called before open().
       try {
-        await plugin.createConnection({
-          database: this.databaseName,
-          encrypted: false,
-          mode: 'no-encryption',
-          version: CURRENT_SQLITE_SCHEMA_VERSION,
-          readonly: false,
-        });
+        await withStartupTimeout('crear la conexión con la base de datos', () =>
+          plugin.createConnection({
+            database: this.databaseName,
+            encrypted: false,
+            mode: 'no-encryption',
+            version: CURRENT_SQLITE_SCHEMA_VERSION,
+            readonly: false,
+          }),
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         if (!/already exists/i.test(message)) {
@@ -140,10 +157,10 @@ export class CapacitorSQLiteStorage implements StoragePort {
         }
       }
 
-      await plugin.open({ database: this.databaseName });
+      await withStartupTimeout('abrir la base de datos', () => plugin.open({ database: this.databaseName }));
     }
 
-    await this.runMigrations();
+    await withStartupTimeout('aplicar las migraciones de SQLite', () => this.runMigrations(), 30000);
     this.initialized = true;
   }
 

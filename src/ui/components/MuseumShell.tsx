@@ -35,7 +35,7 @@ export function MuseumShell({ children }: MuseumShellProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0D11] text-[#F4F1EA] flex flex-col">
+    <div className="h-[100dvh] min-h-0 overflow-hidden bg-[#0B0D11] text-[#F4F1EA] flex flex-col">
       {/* Compact Museum Top Bar (hidden during fullscreen card opening) */}
       {!isFullscreenOpening && (
         <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0D11]/92 backdrop-blur-md pt-safe">
@@ -101,7 +101,7 @@ export function MuseumShell({ children }: MuseumShellProps) {
       )}
 
       {/* Main Scrollable Content Area */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-24 sm:px-6 md:pb-12">
+      <main className="mx-auto w-full max-w-6xl min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pt-5 pb-28 sm:px-6 md:pb-12">
         {children}
       </main>
 

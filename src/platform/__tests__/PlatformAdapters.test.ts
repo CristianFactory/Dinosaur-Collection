@@ -567,13 +567,13 @@ test('9. Cambio de idioma en caliente (es -> fr -> en) sin reiniciar', () => {
   unsubscribe();
 });
 
-test('10. Selección automática del almacenamiento según entorno', () => {
+test('10. Selección automática del almacenamiento: IndexedDB también en Android', () => {
   assert.equal(
     detectStoragePlatform({
       isNativePlatform: () => true,
       getPlatform: () => 'android',
     }),
-    'sqlite',
+    'indexeddb',
   );
   assert.equal(
     detectStoragePlatform({
@@ -586,8 +586,9 @@ test('10. Selección automática del almacenamiento según entorno', () => {
   const androidAdapter = createStorageAdapter({
     isNativePlatform: () => true,
     getPlatform: () => 'android',
+    indexedDBFactory: new IDBFactory(),
   });
-  assert.ok(androidAdapter instanceof CapacitorSQLiteStorage);
+  assert.ok(androidAdapter instanceof WebIndexedDBStorage);
 
   const webAdapter = createStorageAdapter({
     isNativePlatform: () => false,
