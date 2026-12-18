@@ -8,12 +8,16 @@
 
 @layer base {
   html {
+    height: 100%;
     background-color: #0b0d11;
     color: #f4f1ea;
     color-scheme: dark;
   }
 
   body {
+    height: 100%;
+    margin: 0;
+    overscroll-behavior: none;
     font-family: var(--font-sans);
     background-color: #0b0d11;
     background-image:
@@ -23,6 +27,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+  }
+
+  #root {
+    height: 100%;
+    min-height: 100%;
   }
 }
 
